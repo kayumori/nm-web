@@ -370,6 +370,22 @@ body.readonly #lb-replace, body.readonly #lb-delete { display: none; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .recent-card .rc-meta { font-size: 11px; color: var(--sub); letter-spacing: .02em; }
+.files-tools { display: flex; align-items: center; gap: 14px; }
+.files-btn {
+  border: 2px solid var(--border); background: var(--panel); border-radius: 8px;
+  padding: 6px 12px; font-size: 12.5px; color: var(--text); font-weight: 600;
+}
+.files-btn:hover { border-color: #c9c9d4; }
+
+/* ---------- 既定のデザイン ---------- */
+#design-dialog {
+  position: fixed; inset: 0; z-index: 400; display: flex;
+  align-items: center; justify-content: center; background: rgba(0,0,0,.32);
+}
+#design-dialog .design-box { width: 520px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow-y: auto; }
+.dd-lead { font-size: 12.5px; color: var(--sub); line-height: 1.7; margin-bottom: 6px; }
+#design-dialog h4 { font-size: 12px; color: var(--sub); font-weight: 600; margin: 16px 0 6px; }
+.theme-grid.dd-theme { grid-template-columns: repeat(3, 1fr); }
 #files-footer { margin-top: 28px; text-align: right; color: var(--sub); font-size: 12px; }
 
 /* ---------- 名前入力ダイアログ ---------- */

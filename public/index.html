@@ -58,7 +58,10 @@
   <div class="files-wrap">
     <div class="files-head">
       <div id="breadcrumb"><h1>NeuMind</h1></div>
-      <span class="files-hint">右クリックで新規作成</span>
+      <div class="files-tools">
+        <span class="files-hint">右クリックで新規作成</span>
+        <button class="files-btn" id="btn-default-design">既定のデザイン</button>
+      </div>
     </div>
     <div id="file-grid" class="file-grid"><div class="spinner"></div></div>
     <div id="recent-sec"></div>
@@ -198,6 +201,23 @@
 
     <div class="nd-actions">
       <button id="share-close" class="primary-btn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 既定のデザイン -->
+<div id="design-dialog" style="display:none">
+  <div class="nd-box design-box">
+    <h3>既定のデザイン</h3>
+    <p class="dd-lead">新しく作るマインドマップに使われます。作成済みのマップは変わりません。</p>
+    <h4>レイアウト</h4>
+    <div class="seg" id="dd-layout"></div>
+    <h4>テーマ</h4>
+    <div class="theme-grid dd-theme" id="dd-theme"></div>
+    <h4>背景</h4>
+    <div class="seg" id="dd-bg"></div>
+    <div class="nd-actions">
+      <button id="dd-close" class="primary-btn">閉じる</button>
     </div>
   </div>
 </div>

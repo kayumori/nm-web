@@ -430,6 +430,14 @@ const THEMES = {
   'アース':   { root: '#6b705c', palette: ['#cb997e', '#a5a58d', '#d4a373', '#81b29a', '#ddbea9', '#e07a5f', '#b7b7a4', '#9d8189'] },
   'オーシャン': { root: '#023e8a', palette: ['#0077b6', '#00b4d8', '#0096c7', '#48cae4', '#5390d9', '#014f86', '#61a5c2', '#2c7da0'] },
   'スペース': { root: '#240046', palette: ['#7b2cbf', '#9d4edd', '#5a189a', '#c77dff', '#4361ee', '#b5179e', '#560bad', '#f72585'] },
+  'ビジネス': { root: '#111111', palette: ['#1d4ed8', '#1f2937', '#2563eb', '#0f172a', '#3b82f6', '#374151', '#1e40af', '#111827'] },
+  'モノクロ': { root: '#1d1d1f', palette: ['#3a3a3c', '#636366', '#48484a', '#8e8e93', '#2c2c2e', '#6e6e73', '#545458', '#aeaeb2'] },
+  'ネイビー': { root: '#14213d', palette: ['#2f4b7c', '#b08d57', '#4a6fa5', '#8d99ae', '#1d3557', '#c9a227', '#5c7aa8', '#6c757d'] },
+  'フォレスト': { root: '#1b4332', palette: ['#2d6a4f', '#40916c', '#52b788', '#386641', '#6a994e', '#74c69d', '#588157', '#a7c957'] },
+  'サクラ': { root: '#c9184a', palette: ['#ff8fab', '#fb6f92', '#e5989b', '#f4acb7', '#d8829d', '#ffb3c6', '#b5838d', '#ff758f'] },
+  'パステル': { root: '#7b8cde', palette: ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff', '#a0c4ff', '#bdb2ff', '#ffc6ff'] },
+  'サンセット': { root: '#9d0208', palette: ['#f94144', '#f3722c', '#f8961e', '#f9c74f', '#e76f51', '#d62828', '#ff7b00', '#ffb703'] },
+  'ラベンダー': { root: '#4a3f7a', palette: ['#9d8ec4', '#7e6bb0', '#b8a9d9', '#6c5b9e', '#a393c9', '#8a7dbf', '#c3b8e0', '#5e548e'] },
 };
 function theme() { return THEMES[(S.file && S.file.theme) || 'ノーマル'] || THEMES['ノーマル']; }
 function isLogic() { return S.file && S.file.layout === 'ロジック図'; }
@@ -1689,46 +1697,87 @@ function saveFileSetting(key, value) {
   if (f) f[key] = value;
   enqueue({ type: 'updateFile', id: S.file.id, data: { [key]: value } });
 }
-// パネル「デザイン」タブの中身
-function renderDesignPanel() {
-  if (!S.file) return;
-  const seg = (sel, options, cur, onPick) => {
-    const wrap = $(sel);
+// レイアウト・テーマ・背景の選択肢 (マップのパネルと既定デザインのダイアログで共用)
+const LAYOUT_OPTIONS = [{ label: 'マップ', value: 'マップ' }, { label: 'ロジック図', value: 'ロジック図' }];
+const BG_OPTIONS = [{ label: 'ドット', value: 'ドット' }, { label: '白', value: 'ホワイト' }, { label: '黒', value: 'ブラック' }];
+function renderDesignControls(sel, cur, onPick) {
+  const seg = (s, options, value, key) => {
+    const wrap = $(s);
     wrap.innerHTML = '';
     for (const o of options) {
       const b = document.createElement('button');
       b.textContent = o.label;
-      b.className = o.value === cur ? 'active' : '';
-      b.addEventListener('click', () => onPick(o.value));
+      b.className = o.value === value ? 'active' : '';
+      b.addEventListener('click', () => onPick(key, o.value));
       wrap.appendChild(b);
     }
   };
-  seg('#seg-layout',
-    [{ label: 'マップ', value: 'マップ' }, { label: 'ロジック図', value: 'ロジック図' }],
-    S.file.layout,
-    (v) => { saveFileSetting('layout', v); render(); fitView(); renderDesignPanel(); });
-  seg('#seg-bg',
-    [{ label: 'ドット', value: 'ドット' }, { label: '白', value: 'ホワイト' }, { label: '黒', value: 'ブラック' }],
-    S.file.bg,
-    (v) => { saveFileSetting('bg', v); applyBg(); renderDesignPanel(); });
-  const grid = $('#theme-grid');
+  seg(sel.layout, LAYOUT_OPTIONS, cur.layout, 'layout');
+  seg(sel.bg, BG_OPTIONS, cur.bg, 'bg');
+  const grid = $(sel.theme);
   grid.innerHTML = '';
   for (const [name, t] of Object.entries(THEMES)) {
     const card = document.createElement('button');
-    card.className = 'theme-card' + (S.file.theme === name ? ' active' : '');
+    card.className = 'theme-card' + (cur.theme === name ? ' active' : '');
     card.innerHTML = `<div class="tname">${name}</div><div class="dots">${[t.root, ...t.palette.slice(0, 4)].map(c => `<span style="background:${c}"></span>`).join('')}</div>`;
-    card.addEventListener('click', () => {
-      saveFileSetting('theme', name);
+    card.addEventListener('click', () => onPick('theme', name));
+    grid.appendChild(card);
+  }
+}
+
+// パネル「デザイン」タブの中身
+function renderDesignPanel() {
+  if (!S.file) return;
+  renderDesignControls({ layout: '#seg-layout', theme: '#theme-grid', bg: '#seg-bg' }, S.file, (key, v) => {
+    saveFileSetting(key, v);
+    if (key === 'layout') { render(); fitView(); }
+    else if (key === 'bg') applyBg();
+    else {
       // 個別に設定した色も含めて、すべてテーマの色に切り替える
       for (const n of S.nodes.values()) {
         if (n.color) updateNode(n.id, { color: null });
       }
       render();
-      renderDesignPanel();
-    });
-    grid.appendChild(card);
-  }
+    }
+    renderDesignPanel();
+  });
 }
+
+// ---------- 既定のデザイン (新しく作るマップに使う。このブラウザに保存) ----------
+const DESIGN_FALLBACK = { layout: 'マップ', theme: 'ノーマル', bg: 'ドット' };
+function getDefaultDesign() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem('mm_default_design') || '{}') || {}; } catch {}
+  const out = { ...DESIGN_FALLBACK, ...d };
+  if (!THEMES[out.theme]) out.theme = DESIGN_FALLBACK.theme;
+  return out;
+}
+function setDefaultDesign(d) {
+  try { localStorage.setItem('mm_default_design', JSON.stringify(d)); } catch {}
+}
+function openDefaultDesign() {
+  const ov = $('#design-dialog');
+  let cur = getDefaultDesign();
+  const draw = () => renderDesignControls({ layout: '#dd-layout', theme: '#dd-theme', bg: '#dd-bg' }, cur, (key, v) => {
+    cur = { ...cur, [key]: v };
+    setDefaultDesign(cur);
+    draw();
+  });
+  draw();
+  ov.style.display = 'flex';
+  const close = () => {
+    ov.style.display = 'none';
+    $('#dd-close').removeEventListener('click', close);
+    ov.removeEventListener('pointerdown', onOverlay);
+    document.removeEventListener('keydown', onKey, true);
+  };
+  const onOverlay = (e) => { if (e.target === ov) close(); };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  $('#dd-close').addEventListener('click', close);
+  ov.addEventListener('pointerdown', onOverlay);
+  document.addEventListener('keydown', onKey, true);
+}
+$('#btn-default-design').addEventListener('click', openDefaultDesign);
 
 // 名前入力ダイアログ (日本語変換の確定Enterでは送信されない)
 function askName(title, def = '') {
@@ -2210,6 +2259,16 @@ async function createFileItem(kind) {
   if (name == null) return;
   try {
     const created = await api.createFile({ name: name || '無題', kind, parentId: curFolder });
+    if (kind !== 'フォルダ') {
+      // 既定のデザインを新しいマップに当てる
+      const dd = getDefaultDesign();
+      const diff = {};
+      for (const k of ['layout', 'theme', 'bg']) if (dd[k] !== created.file[k]) diff[k] = dd[k];
+      if (Object.keys(diff).length) {
+        try { await api.updateFile(created.file.id, diff); Object.assign(created.file, diff); }
+        catch (err) { toast('デザインの設定に失敗しました: ' + err.message); }
+      }
+    }
     filesAll.unshift(created.file);
     if (kind === 'フォルダ') renderFiles();
     else openEditor({ ...created.file, root: created.root });
