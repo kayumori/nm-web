@@ -430,7 +430,7 @@ const THEMES = {
   'アース':   { root: '#6b705c', palette: ['#cb997e', '#a5a58d', '#d4a373', '#81b29a', '#ddbea9', '#e07a5f', '#b7b7a4', '#9d8189'] },
   'オーシャン': { root: '#023e8a', palette: ['#0077b6', '#00b4d8', '#0096c7', '#48cae4', '#5390d9', '#014f86', '#61a5c2', '#2c7da0'] },
   'スペース': { root: '#240046', palette: ['#7b2cbf', '#9d4edd', '#5a189a', '#c77dff', '#4361ee', '#b5179e', '#560bad', '#f72585'] },
-  'ビジネス': { root: '#111111', palette: ['#2563eb'], monoLine: true }, // タイトル=黒・トピック=青・サブトピック=白の3色だけ
+  'ビジネス': { root: '#111111', palette: ['#2563eb'], monoLine: true, rootOnDark: '#ffffff' }, // タイトル=黒・トピック=青・サブトピック=白の3色だけ
   'モノクロ': { root: '#1d1d1f', palette: ['#3a3a3c', '#636366', '#48484a', '#8e8e93', '#2c2c2e', '#6e6e73', '#545458', '#aeaeb2'] },
   'ネイビー': { root: '#14213d', palette: ['#2f4b7c', '#b08d57', '#4a6fa5', '#8d99ae', '#1d3557', '#c9a227', '#5c7aa8', '#6c757d'] },
   'フォレスト': { root: '#1b4332', palette: ['#2d6a4f', '#40916c', '#52b788', '#386641', '#6a994e', '#74c69d', '#588157', '#a7c957'] },
@@ -1090,7 +1090,9 @@ function buildNodeDom(n) {
   // 色
   const depthCls = Math.min(depth, 2);
   if (depthCls === 0) {
-    const c = n.color || theme().root;
+    // 背景が黒のときに中心トピックの色を変えるテーマがある (ビジネス=白)
+    const dark = S.file && S.file.bg === 'ブラック';
+    const c = n.color || (dark && theme().rootOnDark) || theme().root;
     dom.style.background = c; dom.style.color = textColorFor(c);
   } else if (depthCls === 1) {
     const c = effColor(n.id);
@@ -1734,7 +1736,7 @@ function renderDesignPanel() {
   renderDesignControls({ layout: '#seg-layout', theme: '#theme-grid', bg: '#seg-bg' }, S.file, (key, v) => {
     saveFileSetting(key, v);
     if (key === 'layout') { render(); fitView(); }
-    else if (key === 'bg') applyBg();
+    else if (key === 'bg') { applyBg(); render(); } // 線の色が背景で変わるテーマがあるので描き直す
     else {
       // 個別に設定した色も含めて、すべてテーマの色に切り替える
       for (const n of S.nodes.values()) {
