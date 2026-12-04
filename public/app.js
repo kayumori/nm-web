@@ -430,7 +430,7 @@ const THEMES = {
   'アース':   { root: '#6b705c', palette: ['#cb997e', '#a5a58d', '#d4a373', '#81b29a', '#ddbea9', '#e07a5f', '#b7b7a4', '#9d8189'] },
   'オーシャン': { root: '#023e8a', palette: ['#0077b6', '#00b4d8', '#0096c7', '#48cae4', '#5390d9', '#014f86', '#61a5c2', '#2c7da0'] },
   'スペース': { root: '#240046', palette: ['#7b2cbf', '#9d4edd', '#5a189a', '#c77dff', '#4361ee', '#b5179e', '#560bad', '#f72585'] },
-  'ビジネス': { root: '#111111', palette: ['#2563eb'] }, // タイトル=黒・トピック=青・サブトピック=白の3色だけ
+  'ビジネス': { root: '#111111', palette: ['#2563eb'], monoLine: true }, // タイトル=黒・トピック=青・サブトピック=白の3色だけ
   'モノクロ': { root: '#1d1d1f', palette: ['#3a3a3c', '#636366', '#48484a', '#8e8e93', '#2c2c2e', '#6e6e73', '#545458', '#aeaeb2'] },
   'ネイビー': { root: '#14213d', palette: ['#2f4b7c', '#b08d57', '#4a6fa5', '#8d99ae', '#1d3557', '#c9a227', '#5c7aa8', '#6c757d'] },
   'フォレスト': { root: '#1b4332', palette: ['#2d6a4f', '#40916c', '#52b788', '#386641', '#6a994e', '#74c69d', '#588157', '#a7c957'] },
@@ -1185,7 +1185,10 @@ function drawEdges(vis) {
       const dx = (ex - sx) * 0.55;
       d = `M ${sx} ${sy} C ${sx + dx} ${sy}, ${ex - dx} ${ey}, ${ex} ${ey}`;
     }
-    const stroke = (isNearWhite(color) && (S.file && S.file.bg) !== 'ブラック') ? '#d5d5dc' : color;
+    // 線を背景に合わせて白黒にするテーマ (黒背景なら白、それ以外は黒)
+    const dark = (S.file && S.file.bg) === 'ブラック';
+    const stroke = theme().monoLine ? (dark ? '#ffffff' : '#111111')
+      : (isNearWhite(color) && !dark) ? '#d5d5dc' : color;
     paths.push(`<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="none" stroke-linecap="round"/>`);
   }
   el.edges.innerHTML = paths.join('');
