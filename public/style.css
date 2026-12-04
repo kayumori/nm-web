@@ -467,3 +467,4 @@ body.shared #sync-status { margin-left: 0; }
 .node.white-bg .node-file, .node:not(.depth-0) .node-file { background: rgba(0,0,0,.06); }
 .node.white-bg .node-file:hover, .node:not(.depth-0) .node-file:hover { background: rgba(0,0,0,.12); }
 .theme-card .dots span.white { background: #fff; box-shadow: inset 0 0 0 2px #c9c9d0; }
+.files-btn.icon { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--text); }
