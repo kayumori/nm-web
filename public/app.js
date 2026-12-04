@@ -430,7 +430,7 @@ const THEMES = {
   'アース':   { root: '#6b705c', palette: ['#cb997e', '#a5a58d', '#d4a373', '#81b29a', '#ddbea9', '#e07a5f', '#b7b7a4', '#9d8189'] },
   'オーシャン': { root: '#023e8a', palette: ['#0077b6', '#00b4d8', '#0096c7', '#48cae4', '#5390d9', '#014f86', '#61a5c2', '#2c7da0'] },
   'スペース': { root: '#240046', palette: ['#7b2cbf', '#9d4edd', '#5a189a', '#c77dff', '#4361ee', '#b5179e', '#560bad', '#f72585'] },
-  'ビジネス': { root: '#111111', palette: ['#1d4ed8', '#1f2937', '#2563eb', '#0f172a', '#3b82f6', '#374151', '#1e40af', '#111827'] },
+  'ビジネス': { root: '#111111', palette: ['#2563eb'] }, // タイトル=黒・トピック=青・サブトピック=白の3色だけ
   'モノクロ': { root: '#1d1d1f', palette: ['#3a3a3c', '#636366', '#48484a', '#8e8e93', '#2c2c2e', '#6e6e73', '#545458', '#aeaeb2'] },
   'ネイビー': { root: '#14213d', palette: ['#2f4b7c', '#b08d57', '#4a6fa5', '#8d99ae', '#1d3557', '#c9a227', '#5c7aa8', '#6c757d'] },
   'フォレスト': { root: '#1b4332', palette: ['#2d6a4f', '#40916c', '#52b788', '#386641', '#6a994e', '#74c69d', '#588157', '#a7c957'] },
@@ -1719,7 +1719,7 @@ function renderDesignControls(sel, cur, onPick) {
   for (const [name, t] of Object.entries(THEMES)) {
     const card = document.createElement('button');
     card.className = 'theme-card' + (cur.theme === name ? ' active' : '');
-    card.innerHTML = `<div class="tname">${name}</div><div class="dots">${[t.root, ...t.palette.slice(0, 4)].map(c => `<span style="background:${c}"></span>`).join('')}</div>`;
+    card.innerHTML = `<div class="tname">${name}</div><div class="dots">${[t.root, ...new Set(t.palette)].slice(0, 5).map(c => `<span style="background:${c}"></span>`).join('')}${new Set(t.palette).size === 1 ? '<span class="white"></span>' : ''}</div>`;
     card.addEventListener('click', () => onPick('theme', name));
     grid.appendChild(card);
   }
@@ -1864,7 +1864,7 @@ function updateInspector() {
   noneBtn.title = '自動';
   noneBtn.addEventListener('click', () => { updateNode(S.sel, { color: null }); render(); updateInspector(); });
   row.appendChild(noneBtn);
-  for (const c of [...theme().palette, WHITE]) {
+  for (const c of [...new Set(theme().palette), WHITE]) {
     const b = document.createElement('button');
     b.className = 'color-sw' + (c === WHITE ? ' white' : '') + (n.color === c ? ' selected' : '');
     b.style.background = c;
